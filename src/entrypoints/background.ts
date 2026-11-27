@@ -23,6 +23,7 @@ import {
 } from '@/background/cors'
 import {
   clearMediaResources,
+  lookupXVideos,
   downloadMediaResource,
   getMediaResources,
   registerMediaSniffer,
@@ -129,6 +130,7 @@ export default defineBackground(() => {
     'download-network-rule-list': (message) => downloadNetworkRuleList(message.url),
     'get-media-resources': (message) => getMediaResources(message.tabId, message.includeDom),
     'clear-media-resources': (message) => clearMediaResources(message.tabId),
+    'x-video-lookup': (message) => lookupXVideos(message.tweetIds),
     'download-media-resource': (message) =>
       downloadMediaResource(message.url, message.fileName, message.mime, message.saveAs),
     'capture-page': (message) => capturePage(message.format, message.tabId),

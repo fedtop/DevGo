@@ -243,11 +243,14 @@ export function buildMediaFileName(
   const fallback = kind === 'image' ? 'image' : 'video'
   let name = fallbackName || fallback
 
-  try {
-    const pathnameName = decodeURIComponent(new URL(url).pathname.split('/').pop() || '')
-    if (pathnameName) name = pathnameName
-  } catch {
-    // 保留 fallback
+  // 调用方给了文件名（如 <a download>、X 推文视频）时优先用它，否则取网址里的文件名
+  if (!fallbackName) {
+    try {
+      const pathnameName = decodeURIComponent(new URL(url).pathname.split('/').pop() || '')
+      if (pathnameName) name = pathnameName
+    } catch {
+      // 保留 fallback
+    }
   }
 
   const sanitized = sanitizeFileName(name)

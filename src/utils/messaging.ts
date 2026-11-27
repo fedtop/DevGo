@@ -13,6 +13,7 @@ import type { StepResult } from '@/features/site-tools/runner'
 import type { SiteToolStep } from '@/features/site-tools/types'
 import type { LlmConfig } from '@/features/translate/llm-config'
 import type { SelectionActionId, SelectionContext } from '@/features/ai/actions'
+import type { XVideo } from '@/features/media/x-video'
 import type { DictResult } from '@/types/dict'
 import type { WordResult } from '@/types/word'
 import type { NetworkMode, PopupShortcutTab, SyncStatus, TranslateProvider } from '@/utils/settings'
@@ -336,6 +337,8 @@ export type RuntimeMessage =
   | { type: 'download-network-rule-list'; url: string }
   | { type: 'get-media-resources'; tabId?: number; includeDom?: boolean }
   | { type: 'clear-media-resources'; tabId?: number }
+  /** X 页面：按推文 ID 查公开嵌入接口，取推文视频的 mp4（接口数据里没拿到时补查） */
+  | { type: 'x-video-lookup'; tweetIds: string[] }
   /** 导出整个网页（与屏幕显示一致的 PDF / 长图） */
   | { type: 'capture-page'; format: CaptureFormat; tabId?: number }
   /** 在网页里打开区域选择器 */
@@ -381,6 +384,7 @@ export interface RuntimeResponseMap {
   'download-network-rule-list': NetworkRuleListDownloadStatus
   'get-media-resources': MediaResourceListResult
   'clear-media-resources': { ok: boolean; removed: number }
+  'x-video-lookup': XVideo[]
   'capture-page': CaptureResult
   'capture-pick': CaptureResult
   'capture-element': CaptureResult

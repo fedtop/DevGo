@@ -9,10 +9,12 @@ import type {
   MediaResourceCandidate,
   MediaResourceListResult,
 } from '@/utils/messaging'
+import { extractXVideos, getSyndicationUrl, type XVideo } from '@/features/media/x-video'
 import {
   buildMediaFileName,
   buildMediaResource,
   getDirectMediaDownloadBlockReason,
+  getMediaDeliveryType,
   getMediaResourceId,
   getTwitterMediaKey,
   inferMediaKind,
@@ -205,15 +207,62 @@ export async function getMediaResources(
     })
   }
 
-  const resources = [...(mediaResourcesByTab.get(targetTabId)?.values() || [])].sort(
-    (a, b) => b.lastSeen - a.lastSeen,
-  )
+  const resources = hideMergedTwitterStreams([
+    ...(mediaResourcesByTab.get(targetTabId)?.values() || []),
+  ]).sort((a, b) => b.lastSeen - a.lastSeen)
 
   return {
     tabId: targetTabId,
     pageUrl,
     resources,
   }
+}
+
+/** X 的视频已拿到完整 mp4 时，隐藏同一视频的音轨 / 视频轨分片和播放列表（单独下载都不能看） */
+function hideMergedTwitterStreams(resources: MediaResource[]): MediaResource[] {
+  const merged = new Set(
+    resources
+      .filter((item) => item.kind === 'video' && item.extension === 'mp4')
+      .filter((item) => getMediaDeliveryType(item.url, item.mime) === 'direct')
+      .map((item) => getTwitterMediaKey(item.url))
+      .filter(Boolean),
+  )
+  if (merged.size === 0) return resources
+
+  return resources.filter((item) => {
+    const key = getTwitterMediaKey(item.url)
+    if (!key || !merged.has(key)) return true
+    if (item.kind === 'image') return true
+    return getMediaDeliveryType(item.url, item.mime) === 'direct'
+  })
+}
+
+const X_LOOKUP_TIMEOUT_MS = 8000
+
+/** 按推文 ID 查 X 公开嵌入接口，取推文视频的 mp4（受保护 / 限制级推文可能查不到） */
+export async function lookupXVideos(tweetIds: string[]): Promise<XVideo[]> {
+  const ids = [...new Set(tweetIds.filter((id) => /^\d{1,25}$/.test(id)))].slice(0, 10)
+  const results = await Promise.all(
+    ids.map(async (tweetId) => {
+      try {
+        const response = await fetch(getSyndicationUrl(tweetId), {
+          credentials: 'omit',
+          signal: AbortSignal.timeout(X_LOOKUP_TIMEOUT_MS),
+        })
+        if (!response.ok) return []
+        const data = (await response.json()) as { user?: { screen_name?: string } }
+        const user = data.user?.screen_name
+        return extractXVideos(data, { tweetId }).map((video) => ({
+          ...video,
+          tweetId: video.tweetId || tweetId,
+          user: video.user || user,
+        }))
+      } catch {
+        return []
+      }
+    }),
+  )
+  return results.flat()
 }
 
 export async function clearMediaResources(
