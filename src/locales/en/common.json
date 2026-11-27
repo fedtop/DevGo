@@ -29,6 +29,12 @@
       "streamSegment": "This is a stream segment, which usually can't play on its own",
       "twitterAudioTrack": "This is a separate X audio track; it must be merged with the video track to make a full video",
       "twitterVideoTrack": "This is a separate X video track; it must be merged with the audio track to make a full video"
+    },
+    "xVideo": {
+      "download": "Download video",
+      "started": "Download started",
+      "notFound": "Couldn't find this post's video",
+      "failed": "Download failed: {error}"
     }
   }
 }

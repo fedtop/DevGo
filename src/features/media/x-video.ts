@@ -161,7 +161,7 @@ export function getSyndicationUrl(tweetId: string): string {
   return url.href
 }
 
-function buildFileName(video: XVideo): string {
+export function getXVideoFileName(video: XVideo): string {
   // 竖屏视频按短边标清晰度（720x1280 → 720p），和播放器里的叫法一致
   const short = video.width && video.height ? Math.min(video.width, video.height) : undefined
   const parts = ['X', video.user, video.tweetId, short ? `${short}p` : '']
@@ -177,7 +177,7 @@ export function xVideoToCandidate(video: XVideo, pageUrl: string): MediaResource
     pageUrl,
     mime: 'video/mp4',
     extension: 'mp4',
-    fileName: buildFileName(video),
+    fileName: getXVideoFileName(video),
     thumbnailUrl: video.thumbnailUrl,
     width: video.width,
     height: video.height,
