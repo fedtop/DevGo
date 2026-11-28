@@ -3,7 +3,7 @@
 ## Code Quality
 
 - Follow the current project lint rules in `eslint.config.mjs` for all code changes.
-- Before finishing any code change, run the same checks that can block `lint-staged`:
+- Before finishing any code change, run the unit tests (`pnpm test`, Vitest in `tests/`) and the same checks that can block `lint-staged`:
   - `pnpm compile`
   - `pnpm exec eslint <changed ts/js/mjs/cjs/tsx/jsx files>`
   - `pnpm exec prettier --check <changed files covered by lint-staged>`

@@ -1,0 +1,96 @@
+<!-- 2026-11 x.com 新版界面（未登录访问推文详情页）的推文结构，操作栏原样保留，其余精简 -->
+<article>
+  <a href="/NASA/status/2125641758432284978">
+    <time datetime="2026-11-26T01:24:00.000Z">1:24</time>
+  </a>
+  <div data-testid="videoComponent">
+    <video
+      poster="https://pbs.twimg.com/amplify_video_thumb/2125641730489782272/img/a.jpg"
+      src="blob:https://x.com/1"
+    ></video>
+  </div>
+  <div
+    aria-label="306 回复、715 转帖、3499 点赞、329 书签、823928 次观看"
+    class="-mx-2 flex h-5 min-h-5 w-[calc(100%+16px)] items-center justify-between overflow-visible"
+    role="group"
+  >
+    <div class="min-w-0 flex-1" data-engagement-action="reply">
+      <a
+        class="x-link max-w-full group x-engagement-button transition-colors hover:text-brand text-secondary"
+        aria-label="306 条回复。回复"
+        href="/compose/post?in_reply_to=2125641758432284978"
+      >
+        <span class="x-engagement-pill h-10 px-3 before:bg-brand/10">
+          <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-reply"></use>
+          </svg>
+          <span class="inline-flex overflow-hidden">
+            <span class="x-animated-count-visual" dir="ltr">306</span>
+          </span>
+        </span>
+      </a>
+    </div>
+    <div class="min-w-0 flex-1" data-engagement-action="retweet">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        id="base-ui-r1"
+        data-slot="xds-menu-trigger"
+        aria-label="715 次转帖。转帖"
+        class="group x-engagement-button transition-colors hover:text-green-500 text-secondary"
+      >
+        <span class="x-engagement-pill h-10 px-3">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-repost"></use></svg>
+          <span class="x-animated-count-visual">715</span>
+        </span>
+      </button>
+    </div>
+    <div class="min-w-0 flex-1" data-engagement-action="like">
+      <button
+        id="base-ui-r2"
+        aria-label="3499 次点赞。点赞"
+        class="group x-engagement-button text-secondary"
+        type="button"
+      >
+        <span class="x-engagement-pill h-10 px-3">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-heart"></use></svg>
+          <span class="x-animated-count-visual">3499</span>
+        </span>
+      </button>
+    </div>
+    <div class="flex shrink-0 items-center">
+      <div class="">
+        <div class="min-w-0 flex-1" data-engagement-action="bookmark">
+          <button
+            id="base-ui-r3"
+            aria-label="329 次加入书签。加入书签"
+            class="group x-engagement-button text-secondary"
+            type="button"
+          >
+            <span class="x-engagement-pill h-10 px-3">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bookmark"></use></svg>
+              <span class="x-animated-count-visual">329</span>
+            </span>
+          </button>
+        </div>
+      </div>
+      <button
+        data-engagement-action="share"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        id="base-ui-r4"
+        data-slot="xds-menu-trigger"
+        aria-label="分享"
+        class="group x-engagement-button transition-colors hover:text-brand text-secondary"
+      >
+        <span class="x-engagement-pill h-10 px-3 before:bg-brand/10">
+          <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#icon-share-ios"></use>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </div>
+</article>

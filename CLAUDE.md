@@ -18,9 +18,10 @@ pnpm lint:fix
 pnpm prettier         # 格式化全部文件
 ```
 
-本项目没有测试套件。完成任何改动前，请运行 `lint-staged` 会执行的检查（见 `AGENTS.md`）：
+单元测试用 Vitest（`tests/`，`pnpm test`；需要 DOM 的文件顶部加 `// @vitest-environment happy-dom`，`tests/fixtures/` 存第三方页面的结构样本，如 X 操作栏新旧两版）。完成任何改动前，请运行测试和 `lint-staged` 会执行的检查（见 `AGENTS.md`）：
 
 ```bash
+pnpm test
 pnpm compile
 pnpm exec eslint <改动的 .ts/.tsx/.js/.mjs/.cjs 文件>
 pnpm exec prettier --check <改动的文件>

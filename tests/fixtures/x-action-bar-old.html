@@ -1,0 +1,90 @@
+<!-- x.com 旧版界面（登录后时间线 / 详情页）的推文结构：按钮带 data-testid，分享按钮外包两层 div；类名已精简 -->
+<article data-testid="tweet">
+  <a href="/NASA/status/2125641758432284978">
+    <time datetime="2026-11-26T01:24:00.000Z">1:24</time>
+  </a>
+  <div data-testid="videoPlayer">
+    <video
+      poster="https://pbs.twimg.com/amplify_video_thumb/2125641730489782272/img/a.jpg"
+      src="blob:https://x.com/1"
+    ></video>
+  </div>
+  <div role="group" aria-label="306 回复、715 次转帖、3499 喜欢">
+    <div>
+      <button data-testid="reply" aria-label="306 回复">
+        <div style="color: rgb(113, 118, 123)">
+          <div>
+            <div class="hover-bg"></div>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g><path d="M1 1h1"></path></g>
+            </svg>
+          </div>
+          <span>306</span>
+        </div>
+      </button>
+    </div>
+    <div>
+      <button data-testid="retweet" aria-haspopup="menu" aria-expanded="false">
+        <div style="color: rgb(113, 118, 123)">
+          <div>
+            <div class="hover-bg"></div>
+            <svg viewBox="0 0 24 24">
+              <g><path d="M1 1h1"></path></g>
+            </svg>
+          </div>
+          <span>715</span>
+        </div>
+      </button>
+    </div>
+    <div>
+      <button data-testid="like">
+        <div style="color: rgb(113, 118, 123)">
+          <div>
+            <div class="hover-bg"></div>
+            <svg viewBox="0 0 24 24">
+              <g><path d="M1 1h1"></path></g>
+            </svg>
+          </div>
+          <span>3499</span>
+        </div>
+      </button>
+    </div>
+    <div>
+      <a href="/NASA/status/2125641758432284978/analytics">
+        <div>
+          <svg viewBox="0 0 24 24">
+            <g><path d="M1 1h1"></path></g>
+          </svg>
+        </div>
+      </a>
+    </div>
+    <div>
+      <div>
+        <button data-testid="bookmark">
+          <div style="color: rgb(113, 118, 123)">
+            <div>
+              <div class="hover-bg"></div>
+              <svg viewBox="0 0 24 24">
+                <g><path d="M1 1h1"></path></g>
+              </svg>
+            </div>
+          </div>
+        </button>
+      </div>
+      <div>
+        <div>
+          <button aria-haspopup="menu" aria-expanded="false" aria-label="分享帖子">
+            <div style="color: rgb(113, 118, 123)">
+              <div>
+                <div class="hover-bg"></div>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <g><path d="M12 2.59l5.7 5.7"></path></g>
+                </svg>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
