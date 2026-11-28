@@ -65,15 +65,17 @@
     "downloadAll": "下载全部",
     "count": "{count} 个资源",
     "scanning": "扫描中…",
-    "empty": "暂未发现图片或视频资源",
+    "empty": "暂未发现图片、视频或音频资源",
     "filter": {
       "all": "全部",
       "image": "图片",
-      "video": "视频"
+      "video": "视频",
+      "audio": "音频"
     },
     "kind": {
       "image": "图片",
-      "video": "视频"
+      "video": "视频",
+      "audio": "音频"
     },
     "source": {
       "network": "请求",
@@ -89,6 +91,7 @@
     "previewUnsupported": "当前格式不能在 popup 预览",
     "collapsePreview": "收起预览",
     "previewVideo": "预览视频",
+    "previewAudio": "试听音频",
     "download": "下载",
     "copyLink": "复制链接",
     "openLink": "打开链接",

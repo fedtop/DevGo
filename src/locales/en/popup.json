@@ -67,15 +67,17 @@
     "count": "{count} resources",
     "count_one": "{count} resource",
     "scanning": "Scanning…",
-    "empty": "No images or videos found yet",
+    "empty": "No images, videos, or audio found yet",
     "filter": {
       "all": "All",
       "image": "Images",
-      "video": "Videos"
+      "video": "Videos",
+      "audio": "Audio"
     },
     "kind": {
       "image": "Image",
-      "video": "Video"
+      "video": "Video",
+      "audio": "Audio"
     },
     "source": {
       "network": "Request",
@@ -91,6 +93,7 @@
     "previewUnsupported": "This format can't be previewed in the popup",
     "collapsePreview": "Collapse preview",
     "previewVideo": "Preview video",
+    "previewAudio": "Play audio",
     "download": "Download",
     "copyLink": "Copy link",
     "openLink": "Open link",

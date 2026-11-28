@@ -354,6 +354,11 @@ function rememberMediaFromResponse(details: chrome.webRequest.WebResponseHeaders
     return
   }
 
+  // 请求时只能按网址猜类型，响应头更准（如 .mp4 实为 audio/mp4）：去掉按旧类型记下的那条
+  if (pending && pending.kind !== kind) {
+    getTabMediaStore(details.tabId).delete(getMediaResourceId(pending.kind, details.url))
+  }
+
   rememberMediaResource(details.tabId, {
     url: details.url,
     kind,

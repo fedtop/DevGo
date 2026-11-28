@@ -56,7 +56,7 @@ export interface NetworkRuleListDownloadStatus {
 
 /* ------------------------------- 媒体资源嗅探 ------------------------------- */
 
-export type MediaResourceKind = 'image' | 'video'
+export type MediaResourceKind = 'image' | 'video' | 'audio'
 
 export type MediaResourceSource = 'network' | 'dom' | 'network+dom'
 

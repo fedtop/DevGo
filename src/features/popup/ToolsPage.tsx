@@ -18,11 +18,19 @@ const FILTERS: Array<{ value: ResourceFilter; labelKey: MessageKey }> = [
   { value: 'all', labelKey: 'popup.tools.filter.all' },
   { value: 'image', labelKey: 'popup.tools.filter.image' },
   { value: 'video', labelKey: 'popup.tools.filter.video' },
+  { value: 'audio', labelKey: 'popup.tools.filter.audio' },
 ]
 
 const KIND_LABEL_KEYS: Record<MediaResourceKind, MessageKey> = {
   image: 'popup.tools.kind.image',
   video: 'popup.tools.kind.video',
+  audio: 'popup.tools.kind.audio',
+}
+
+const KIND_BADGE_CLASSES: Record<MediaResourceKind, string> = {
+  image: 'bg-emerald-50 text-emerald-700',
+  video: 'bg-accent-50 text-accent-700',
+  audio: 'bg-amber-50 text-amber-700',
 }
 
 const SOURCE_LABEL_KEYS: Record<MediaResource['source'], MessageKey> = {
@@ -138,6 +146,19 @@ function StopIcon() {
   )
 }
 
+function canPreviewAudio(resource: MediaResource): boolean {
+  if (resource.kind !== 'audio') return false
+  return getMediaDeliveryType(resource.url, resource.mime) === 'direct'
+}
+
+function canPreview(resource: MediaResource): boolean {
+  return canPreviewVideo(resource) || canPreviewAudio(resource)
+}
+
+function getPreviewTitle(resource: MediaResource): string {
+  return resource.kind === 'audio' ? t('popup.tools.previewAudio') : t('popup.tools.previewVideo')
+}
+
 function canPreviewVideo(resource: MediaResource): boolean {
   if (resource.kind !== 'video') return false
   if (getMediaDeliveryType(resource.url, resource.mime) !== 'direct') return false
@@ -148,7 +169,16 @@ function canPreviewVideo(resource: MediaResource): boolean {
   return VIDEO_PREVIEW_EXTENSIONS.has(extension) || ['video/mp4', 'video/webm'].includes(mime)
 }
 
+function MusicIcon() {
+  return (
+    <svg viewBox='0 0 24 24' aria-hidden='true' className='h-5 w-5 fill-current'>
+      <path d='M9 18.5a2.5 2.5 0 1 1-2-2.45V5.5l11-2v11a2.5 2.5 0 1 1-2-2.45V7.1l-7 1.27z' />
+    </svg>
+  )
+}
+
 function ResourceFallbackIcon({ kind }: { kind: MediaResourceKind }) {
+  if (kind === 'audio') return <MusicIcon />
   return kind === 'video' ? (
     <PlayIcon />
   ) : (
@@ -204,7 +234,7 @@ function ResourceThumbnail({
   const showImage = Boolean(imageUrl && !imageFailed)
   const showVideo = !showImage && !videoFailed && canPreviewVideo(resource)
   const showPlay = resource.kind === 'video' && (showImage || showVideo)
-  const previewable = canPreviewVideo(resource)
+  const previewable = canPreview(resource)
 
   const content = (
     <>
@@ -252,8 +282,8 @@ function ResourceThumbnail({
   return (
     <button
       type='button'
-      title={previewing ? t('popup.tools.collapsePreview') : t('popup.tools.previewVideo')}
-      aria-label={previewing ? t('popup.tools.collapsePreview') : t('popup.tools.previewVideo')}
+      title={previewing ? t('popup.tools.collapsePreview') : getPreviewTitle(resource)}
+      aria-label={previewing ? t('popup.tools.collapsePreview') : getPreviewTitle(resource)}
       onClick={() => onTogglePreview(resource)}
       className='relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md bg-neutral-100 text-neutral-500 outline-none transition-shadow hover:ring-2 hover:ring-accent-200'
     >
@@ -282,14 +312,14 @@ function ResourceItem({
   onTogglePreview,
 }: ResourceItemProps) {
   const meta = getResourceMeta(resource)
-  const previewable = canPreviewVideo(resource)
+  const previewable = canPreview(resource)
   const downloadBlockReason = getDirectMediaDownloadBlockReason(resource.url, resource.mime)
   let previewTitle = t('popup.tools.previewUnsupported')
 
   if (previewing) {
     previewTitle = t('popup.tools.collapsePreview')
   } else if (previewable) {
-    previewTitle = t('popup.tools.previewVideo')
+    previewTitle = getPreviewTitle(resource)
   }
 
   return (
@@ -305,9 +335,7 @@ function ResourceItem({
           <div className='flex min-w-0 items-center gap-1.5'>
             <span
               className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-                resource.kind === 'image'
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-accent-50 text-accent-700'
+                KIND_BADGE_CLASSES[resource.kind]
               }`}
             >
               {t(KIND_LABEL_KEYS[resource.kind])}
@@ -340,7 +368,7 @@ function ResourceItem({
         </div>
 
         <div className='grid shrink-0 grid-cols-2 gap-1'>
-          {resource.kind === 'video' ? (
+          {resource.kind !== 'image' ? (
             <IconButton
               title={previewTitle}
               active={previewing}
@@ -368,7 +396,11 @@ function ResourceItem({
         </div>
       </div>
 
-      {previewing && previewable && (
+      {previewing && previewable && resource.kind === 'audio' && (
+        <audio src={resource.url} controls autoPlay preload='metadata' className='mt-2 w-full' />
+      )}
+
+      {previewing && previewable && resource.kind === 'video' && (
         <div className='mt-2 overflow-hidden rounded-md bg-black'>
           <video
             src={resource.url}
@@ -401,6 +433,7 @@ export default function ToolsPage() {
       all: resources.length,
       image: resources.filter((resource) => resource.kind === 'image').length,
       video: resources.filter((resource) => resource.kind === 'video').length,
+      audio: resources.filter((resource) => resource.kind === 'audio').length,
     }),
     [resources],
   )
@@ -508,7 +541,7 @@ export default function ToolsPage() {
   }
 
   const togglePreview = (resource: MediaResource) => {
-    if (!canPreviewVideo(resource)) return
+    if (!canPreview(resource)) return
     setPreviewingId((current) => (current === resource.id ? '' : resource.id))
   }
 
@@ -613,7 +646,7 @@ export default function ToolsPage() {
           </div>
         </div>
 
-        <div className='mt-3 grid grid-cols-3 gap-2'>
+        <div className='mt-3 grid grid-cols-4 gap-2'>
           {FILTERS.map((item) => (
             <button
               key={item.value}

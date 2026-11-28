@@ -97,11 +97,25 @@ function collectVideoElement(store: Map<string, MediaResourceCandidate>, video: 
     : undefined
   const extra = { width, height, thumbnailUrl }
 
-  addMediaCandidate(store, video.currentSrc || video.src, 'video', extra)
+  const src = video.currentSrc || video.src
+  // <video> 也常被拿来放纯音频（如 mp3），按网址识别
+  addMediaCandidate(store, src, inferMediaKind({ url: src }) || 'video', extra)
   addMediaCandidate(store, video.poster, 'image')
 
   video.querySelectorAll<HTMLSourceElement>('source').forEach((source) => {
     collectSourceElement(store, source, extra)
+  })
+}
+
+function collectAudioElement(store: Map<string, MediaResourceCandidate>, audio: HTMLAudioElement) {
+  addMediaCandidate(store, audio.currentSrc || audio.src, 'audio')
+
+  audio.querySelectorAll<HTMLSourceElement>('source').forEach((source) => {
+    const kind = inferMediaKind({ url: source.src, mime: source.type })
+    if (source.src)
+      addMediaCandidate(store, source.src, kind === 'video' ? 'video' : 'audio', {
+        mime: source.type,
+      })
   })
 }
 
@@ -115,7 +129,7 @@ function collectLinkElement(store: Map<string, MediaResourceCandidate>, link: HT
 }
 
 function collectPreloadElement(store: Map<string, MediaResourceCandidate>, link: HTMLLinkElement) {
-  if (link.as !== 'image' && link.as !== 'video') return
+  if (link.as !== 'image' && link.as !== 'video' && link.as !== 'audio') return
   addMediaCandidate(store, link.href, link.as, { mime: link.type })
 }
 
@@ -126,6 +140,7 @@ function collectMetaElement(store: Map<string, MediaResourceCandidate>, meta: HT
   if (!content) return
   if (key.includes('image')) addMediaCandidate(store, content, 'image')
   if (key.includes('video')) addMediaCandidate(store, content, 'video')
+  if (key.includes('audio')) addMediaCandidate(store, content, 'audio')
 }
 
 function collectBackgroundImages(store: Map<string, MediaResourceCandidate>) {
@@ -155,6 +170,10 @@ export function collectPageMediaResources(): MediaResourceCandidate[] {
 
   document.querySelectorAll<HTMLVideoElement>('video').forEach((video) => {
     collectVideoElement(resources, video)
+  })
+
+  document.querySelectorAll<HTMLAudioElement>('audio').forEach((audio) => {
+    collectAudioElement(resources, audio)
   })
 
   document.querySelectorAll<HTMLSourceElement>('picture source, source').forEach((source) => {

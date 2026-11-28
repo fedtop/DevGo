@@ -42,6 +42,8 @@ const VIDEO_EXTENSIONS = new Set([
   'wmv',
 ])
 
+const AUDIO_EXTENSIONS = new Set(['aac', 'flac', 'm4a', 'mp3', 'oga', 'ogg', 'opus', 'wav', 'weba'])
+
 const VIDEO_MIME_VALUES = new Set([
   'application/dash+xml',
   'application/vnd.apple.mpegurl',
@@ -204,14 +206,20 @@ export function inferMediaKind(input: {
 
   if (mime.startsWith('image/')) return 'image'
   if (mime.startsWith('video/') || VIDEO_MIME_VALUES.has(mime)) {
-    if (mime === 'application/octet-stream' && !VIDEO_EXTENSIONS.has(extension)) return null
+    if (mime === 'application/octet-stream') {
+      if (AUDIO_EXTENSIONS.has(extension)) return 'audio'
+      if (!VIDEO_EXTENSIONS.has(extension)) return null
+    }
     return 'video'
   }
+  // audio/mpegurl 等 HLS 播放列表已在上面按视频处理
+  if (mime.startsWith('audio/')) return 'audio'
 
   if (resourceType === 'image') return 'image'
-  if (resourceType === 'media') return 'video'
   if (IMAGE_EXTENSIONS.has(extension)) return 'image'
+  if (AUDIO_EXTENSIONS.has(extension)) return 'audio'
   if (VIDEO_EXTENSIONS.has(extension)) return 'video'
+  if (resourceType === 'media') return 'video'
 
   return null
 }
@@ -240,7 +248,7 @@ export function buildMediaFileName(
   fallbackName?: string,
 ): string {
   const extension = inferExtension(url, mime)
-  const fallback = kind === 'image' ? 'image' : 'video'
+  const fallback = kind
   let name = fallbackName || fallback
 
   // 调用方给了文件名（如 <a download>、X 推文视频）时优先用它，否则取网址里的文件名
