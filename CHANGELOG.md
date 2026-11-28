@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.6](https://github.com/fedtop/dev-go/compare/v0.2.5...v0.2.6) (2026-11-28)
+
+### Features
+
+- **media:** 资源页新增「音频」分类，mp3/m4a 等不再算作视频，可在弹窗里直接试听 ([a6b8802](https://github.com/fedtop/dev-go/commit/a6b8802ab24f14476b32c9c4345d983a53f550a3))
+- **media:** X 推文操作栏最右侧加下载按钮（仅带视频的推文），一键下载每个视频最高清晰度的 mp4 ([167510a](https://github.com/fedtop/dev-go/commit/167510a0ace7df553aa2800a76a4a8b1e68b6809))
+- **media:** X 推文视频可直接下载完整 mp4（读取推文数据里的多档清晰度，按推文 ID 补查公开嵌入接口），隐藏同一视频的音视频分片 ([e7b91e2](https://github.com/fedtop/dev-go/commit/e7b91e2ec3407409fc92bf8941accda875b09cc3))
+- **network:** 绕过列表丢弃无法识别的规则，提示支持 *.example.com 匹配子域名 ([442831d](https://github.com/fedtop/dev-go/commit/442831d4b6846748baad76a915ee7ff845d91c11)), closes [#31](https://github.com/fedtop/dev-go/issues/31) [#31](https://github.com/fedtop/dev-go/issues/31)
+
+### Bug Fixes
+
+- **media:** X 新版推文操作栏（未登录页面等）也显示下载按钮，复制按钮时去掉重复的 id ([20a3943](https://github.com/fedtop/dev-go/commit/20a3943b0e7d16f0a0c2509045f02a75c348542d))
+- **newtab:** AIHOT 快捷入口改用新域名 aihot.news，老用户没改过的条目同步更新 ([3332b53](https://github.com/fedtop/dev-go/commit/3332b5333ac590e20efd9a72b2d348b1e5245a0f)), closes [#32](https://github.com/fedtop/dev-go/issues/32)
+- **site-tools:** 录制时在表格里选取数据按行识别列表，不再把同一行的单元格当成列表 ([c99e207](https://github.com/fedtop/dev-go/commit/c99e2076dc82141595bbf13ada9848e739fb2536))
+
 ### [0.2.5](https://github.com/fedtop/dev-go/compare/v0.2.4...v0.2.5) (2026-11-19)
 
 ### Features
