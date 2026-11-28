@@ -472,6 +472,11 @@ try {
 // fixture 服务可能因早前异常中断，探活并按需重启
 if (!(await fixture.alive())) await fixture.restart()
 try {
+  // 悬停翻译要有可用的翻译引擎：用本地 mock 模型，并切到「停留自动翻译」免按修饰键
+  await go('/options.html', 1280, 900)
+  await ev(
+    `chrome.storage.local.set({ hoverTranslateMode: 'dwell', translateProvider: 'llm', translateLlmConfig: { preset: 'custom', baseUrl: 'http://127.0.0.1:${mockPort}/v1', model: 'devgo-mock', prompt: '' }, translateLlmApiKey: 'mock-key', translateTargetLang: 'zh-CN', uiLanguage: '${LANG}', themeMode: '${THEME}' })`,
+  )
   await go(`${fixture.origin}/index.html`, 1280, 800)
   await sleep(2000)
   let hover = null
