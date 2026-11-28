@@ -52,16 +52,25 @@ function pickBest(videos: XVideo[]): XVideo[] {
 function findShareWrapper(group: Element): Element | null {
   let node = group.lastElementChild
   while (node && node.querySelectorAll('button').length > 1) node = node.lastElementChild
+  // 新版界面里分享按钮直接就是最后一个元素，不再包一层
+  if (node?.matches('button')) return node.querySelector('svg') ? node : null
   return node?.querySelector('button svg') ? node : null
 }
 
 function createButton(template: Element, onClick: (button: HTMLElement) => void): HTMLElement {
   const wrapper = template.cloneNode(true) as HTMLElement
   wrapper.setAttribute(BUTTON_ATTR, '')
-  wrapper.style.marginLeft = '12px'
-
-  const button = wrapper.querySelector('button')!
-  ;['aria-expanded', 'aria-haspopup', 'data-testid'].forEach((name) => button.removeAttribute(name))
+  const button = wrapper.matches('button') ? wrapper : wrapper.querySelector('button')!
+  // 旧版界面分享按钮外面包了一层，需要留出间距；新版按钮自带内边距
+  if (button !== wrapper) wrapper.style.marginLeft = '12px'
+  ;[
+    'id',
+    'aria-expanded',
+    'aria-haspopup',
+    'data-testid',
+    'data-slot',
+    'data-engagement-action',
+  ].forEach((name) => button.removeAttribute(name))
   button.setAttribute('aria-label', t('common.media.xVideo.download'))
   button.title = t('common.media.xVideo.download')
 
@@ -167,7 +176,9 @@ function enhanceArticle(article: Element, resolve: XVideoResolver) {
 
   // 推文本身的操作栏（排除引用推文等嵌套内容里的 group）
   const group = [...article.querySelectorAll('[role="group"]')].find(
-    (item) => item.closest('article') === article && item.querySelector('[data-testid="reply"]'),
+    (item) =>
+      item.closest('article') === article &&
+      item.querySelector('[data-testid="reply"], [data-engagement-action="reply"]'),
   )
   if (!group || group.querySelector(`[${BUTTON_ATTR}]`)) return
 
