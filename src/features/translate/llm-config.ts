@@ -110,8 +110,8 @@ const PRESET_DEFS: readonly LlmPresetDef[] = [
     id: 'openai',
     label: 'OpenAI',
     baseUrl: 'https://api.openai.com/v1',
-    model: 'gpt-4o-mini',
-    models: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1-nano', 'gpt-4.1'],
+    model: 'gpt-6-luna',
+    models: ['gpt-6-luna', 'gpt-6-sol', 'gpt-5.6-luna', 'gpt-5.6-terra', 'gpt-5.6-sol'],
   },
   {
     id: 'deepseek',
@@ -230,6 +230,17 @@ export function resolveModelsUrl(baseUrl: string): string {
 export function resolveChatCompletionsUrl(baseUrl: string): string {
   const trimmed = baseUrl.trim().replace(/\/+$/, '')
   return /\/chat\/completions$/i.test(trimmed) ? trimmed : `${trimmed}/chat/completions`
+}
+
+/**
+ * OpenAI 的 gpt-6-luna、gpt-6-sol 在 Chat Completions 里只有 `reasoning_effort` 为 `"none"`
+ * 时才支持工具调用（见 OpenAI 的 GPT-6 指南）。只对这些模型附加该参数，其他兼容服务可能拒绝不认识的参数。
+ */
+const TOOL_CALLS_NEED_NO_REASONING = /^gpt-6-(luna|sol)(-\d{4}-\d{2}-\d{2})?$/i
+
+/** 带工具调用时，按模型需要额外附加的请求参数 */
+export function toolCallParams(model: string): { reasoning_effort?: 'none' } {
+  return TOOL_CALLS_NEED_NO_REASONING.test(model.trim()) ? { reasoning_effort: 'none' } : {}
 }
 
 /** 是否本地服务（如 Ollama）：本地服务通常不需要 API Key */
