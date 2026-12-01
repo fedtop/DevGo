@@ -12,6 +12,7 @@ import {
   isLlmConfigReady,
   resolveChatCompletionsUrl,
   resolveModelsUrl,
+  toolCallParams,
   type LlmConfig,
 } from '@/features/translate/llm-config'
 
@@ -272,7 +273,7 @@ export async function chatWithTools(request: ToolChatRequest): Promise<ToolChatR
       model: config.model.trim(),
       messages,
       stream: true,
-      ...(tools.length ? { tools } : {}),
+      ...(tools.length ? { tools, ...toolCallParams(config.model) } : {}),
     }),
     signal,
   })
