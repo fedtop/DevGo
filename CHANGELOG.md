@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.2.7](https://github.com/fedtop/dev-go/compare/v0.2.6...v0.2.7) (2026-12-01)
+
+### Features
+
+- **enhance:** 自动处理 Cookie 弹窗，默认拒绝，可按网站覆盖或自定义规则 ([47dd8f0](https://github.com/fedtop/dev-go/commit/47dd8f0ab5fdc1d1b4922887a132b570d96e1c6a))
+
+### Bug Fixes
+
+- **enhance:** Cookie 弹窗文案写清是替用户点按钮关掉弹窗 ([062d29f](https://github.com/fedtop/dev-go/commit/062d29f47c92bd8af14367314198b7360f9042fe))
+- **translate:** move the OpenAI preset to gpt-6-luna before gpt-4o-mini shuts down ([#35](https://github.com/fedtop/dev-go/issues/35)) ([d765349](https://github.com/fedtop/dev-go/commit/d76534904546825f14e1d7ee9261cb3b69408bd9)), closes [#34](https://github.com/fedtop/dev-go/issues/34)
+
 ### [0.2.6](https://github.com/fedtop/dev-go/compare/v0.2.5...v0.2.6) (2026-11-28)
 
 ### Features
