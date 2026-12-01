@@ -45,6 +45,7 @@
     }
   },
   "dependencies": {
+    "@duckduckgo/autoconsent": "18.15.0",
     "@paper-design/shaders": "0.0.77",
     "lodash-es": "^4.17.21",
     "lucide-react": "^1.68.0",

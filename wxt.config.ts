@@ -1,6 +1,7 @@
 import aiIns from '@ai-ins/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'wxt'
 
@@ -12,6 +13,10 @@ function loadDevBackupJson(mode: string): string | null {
   if (mode !== 'development' || !existsSync(DEV_BACKUP_PATH)) return null
   return readFileSync(DEV_BACKUP_PATH, 'utf8')
 }
+
+/** Cookie 弹窗规则库（@duckduckgo/autoconsent）：原样复制到产物，后台按需 fetch，不打进 background.js */
+const require = createRequire(import.meta.url)
+const AUTOCONSENT_RULE_FILES = ['compact-rules.json', 'rules.json']
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -38,6 +43,17 @@ export default defineConfig({
   // 源码包（Firefox 上架审核用）不能带本地专属文件：开发种子备份含个人数据
   zip: {
     excludeSources: ['devgo-backup.json', 'web-ext.config.ts'],
+  },
+
+  hooks: {
+    'build:publicAssets': (_wxt, files) => {
+      for (const name of AUTOCONSENT_RULE_FILES) {
+        files.push({
+          absoluteSrc: require.resolve(`@duckduckgo/autoconsent/rules/${name}`),
+          relativeDest: `autoconsent/${name}`,
+        })
+      }
+    },
   },
 
   autoIcons: {

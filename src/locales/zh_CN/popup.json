@@ -129,6 +129,18 @@
     "unlockTitle": "解除本站复制限制",
     "unlockDesc": "{host}：放开复制、选择与右键",
     "unlockDescWithCount": "{host}：放开复制、选择与右键（共 {count} 个站点已开启）",
+    "cookie": {
+      "title": "Cookie 弹窗",
+      "globallyOff": "已在全部网站关闭，打开后恢复",
+      "siteOff": "已在 {host} 关闭",
+      "custom": "{host}：按自定义规则处理",
+      "idle": "{host}：自动{action}",
+      "done": "本页已自动{action}（{cmp}）",
+      "hidden": "本页的 Cookie 弹窗已隐藏（{cmp}）",
+      "failed": "本页的 Cookie 弹窗没处理成功（{cmp}）",
+      "optOut": "拒绝",
+      "optIn": "接受"
+    },
     "manageAll": "管理全部网站与更多功能",
     "createTool": "去创建",
     "record": {

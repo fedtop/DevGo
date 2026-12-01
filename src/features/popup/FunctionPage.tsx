@@ -3,10 +3,19 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useRecording } from '@/features/assistant/RecordingEditor'
 import { useSiteTools } from '@/features/assistant/site-tools-client'
 import { useActiveTabId, useWebmcpTools } from '@/features/assistant/webmcp-client'
+import {
+  findSiteRule,
+  hasCustomSelectors,
+  normalizeConsentHost,
+  upsertSiteRule,
+} from '@/features/cookie-consent/site-rules'
 import Button from '@/ui/Button'
 import Switch from '@/ui/Switch'
 import { t } from '@/utils/i18n'
 import {
+  cookieConsentAction,
+  cookieConsentEnabled,
+  cookieConsentSiteRules,
   dockDisabledHosts,
   dockEnabled,
   enableSelectionTranslate,
@@ -15,7 +24,7 @@ import {
   unlockHosts,
   type SidepanelView,
 } from '@/utils/settings'
-import { sendRuntimeMessage, type CaptureFormat } from '@/utils/messaging'
+import { sendRuntimeMessage, type CaptureFormat, type CookieConsentStatus } from '@/utils/messaging'
 import { formatShortcut } from '@/utils/shortcut'
 import { useCommandShortcuts } from '@/utils/useCommandShortcuts'
 import { getActiveHostname } from '@/utils/tabs'
@@ -353,6 +362,89 @@ function UnlockSiteRow() {
   )
 }
 
+function hostnameOf(url: string): string {
+  try {
+    return new URL(url).hostname
+  } catch {
+    return ''
+  }
+}
+
+/** Cookie 弹窗：显示本页的处理结果，开关只作用于当前网站 */
+function CookieConsentRow() {
+  const tabId = useActiveTabId()
+  const [enabled, setEnabled] = useStorageItem(cookieConsentEnabled)
+  const [action] = useStorageItem(cookieConsentAction)
+  const [rules, setRules] = useStorageItem(cookieConsentSiteRules)
+  const [hostname, setHostname] = useState('')
+  const [status, setStatus] = useState<CookieConsentStatus | null>(null)
+
+  useEffect(() => {
+    void getActiveHostname().then(setHostname)
+  }, [])
+
+  useEffect(() => {
+    if (tabId == null) return
+    void sendRuntimeMessage({ type: 'cookie-consent-status', tabId })
+      .then(setStatus)
+      .catch(() => setStatus(null))
+  }, [tabId])
+
+  const rule = hostname ? findSiteRule(hostname, rules) : undefined
+  const siteOff = rule?.action === 'off'
+  const checked = enabled && !siteOff
+  const siteAction = rule && rule.action !== 'off' ? rule.action : action
+  // 只显示当前网页的结果：标签页跳到别的网站后旧结果不算
+  const pageStatus = status && hostname && hostnameOf(status.url) === hostname ? status : null
+
+  /** 恢复当前网站：有自定义选择器的保留规则、改回默认动作，否则直接删掉规则 */
+  const restoreSite = () => {
+    if (!rule) return
+    setRules(
+      hasCustomSelectors(rule)
+        ? upsertSiteRule(rules, { ...rule, action })
+        : rules.filter((item) => item !== rule),
+    )
+  }
+
+  const toggle = (next: boolean) => {
+    if (!enabled) {
+      if (!next) return
+      setEnabled(true)
+      if (siteOff) restoreSite()
+      return
+    }
+    if (!hostname) return
+    if (next) restoreSite()
+    else {
+      const host = rule?.host ?? normalizeConsentHost(hostname)
+      setRules(upsertSiteRule(rules, { ...rule, host, action: 'off' }))
+    }
+  }
+
+  const actionLabel = t(`popup.function.cookie.${siteAction}`)
+  const desc = !enabled
+    ? t('popup.function.cookie.globallyOff')
+    : !hostname
+      ? t('popup.common.pageUnsupported')
+      : siteOff
+        ? t('popup.function.cookie.siteOff', { host: hostname })
+        : hasCustomSelectors(rule)
+          ? t('popup.function.cookie.custom', { host: hostname })
+          : pageStatus
+            ? t(`popup.function.cookie.${pageStatus.state}`, {
+                action: t(`popup.function.cookie.${pageStatus.action}`),
+                cmp: pageStatus.cmp,
+              })
+            : t('popup.function.cookie.idle', { host: hostname, action: actionLabel })
+
+  return (
+    <Row title={t('popup.function.cookie.title')} desc={desc}>
+      <Switch checked={checked} onChange={toggle} disabled={enabled && !hostname} />
+    </Row>
+  )
+}
+
 /** popup「功能」页：侧边栏入口与针对当前网站的开关，全局设置在设置页 */
 export default function FunctionPage() {
   const openEnhanceSettings = () => {
@@ -384,6 +476,7 @@ export default function FunctionPage() {
       />
       <CaptureRow />
       <UnlockSiteRow />
+      <CookieConsentRow />
       <button
         type='button'
         onClick={openEnhanceSettings}

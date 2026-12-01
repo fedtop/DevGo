@@ -166,13 +166,30 @@
   },
   "enhance": {
     "title": "Page enhancements",
-    "desc": "Floating dock, GitHub enhancements, and per-site copy unlocking",
+    "desc": "Floating dock, cookie banners, GitHub enhancements, and per-site copy unlocking",
     "dock": {
       "title": "Floating dock",
       "desc": "The DevGo bubble on the right edge of pages: hover to expand quick actions like translating the page, AI summary, and AI assistant. Drag it up or down to reposition.",
       "label": "Show the floating dock",
       "hint": "You can also hide it for now or on the current site from the bubble's close menu",
       "disabledHosts": "Sites where the dock is hidden"
+    },
+    "cookie": {
+      "title": "Cookie banners",
+      "desc": "Handle cookie consent banners automatically. Rules come from DuckDuckGo's open-source autoconsent, which covers common consent managers; on other sites, banners are recognized by their button text and only \"Reject\" or \"Got it\" is clicked.",
+      "label": "Handle cookie banners automatically",
+      "hint": "You can also toggle the current site on the popup's Features tab",
+      "action": "Default action",
+      "actionHint": "Reject: keep only the cookies the site needs to work",
+      "optOut": "Reject",
+      "optIn": "Accept all",
+      "off": "Don't handle",
+      "sites": "Per-site settings (override the default)",
+      "custom": "Custom rule",
+      "customBadge": "Custom",
+      "customHint": "If either field is filled, this site is handled only by these selectors, not the built-in rules.",
+      "clickSelector": "Button to click (CSS selector)",
+      "hideSelector": "Elements to hide (CSS selector, comma-separated)"
     },
     "github": {
       "label": "GitHub enhancements",

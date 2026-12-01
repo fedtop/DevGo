@@ -193,6 +193,43 @@ export const unlockHosts = storage.defineItem<string[]>('local:unlockHosts', {
   fallback: [],
 })
 
+/**
+ * Cookie 弹窗自动处理的动作：optOut = 拒绝（只保留必要 Cookie），optIn = 全部接受。
+ * 取值与 @duckduckgo/autoconsent 的 autoAction 一致。
+ */
+export type CookieConsentAction = 'optOut' | 'optIn'
+
+/** 按网站覆盖 Cookie 弹窗处理方式；off 为这个网站不处理 */
+export type CookieConsentSiteAction = CookieConsentAction | 'off'
+
+/** 用户为某个网站配置的 Cookie 弹窗规则 */
+export interface CookieConsentSiteRule {
+  /** 网站域名，同时匹配其子域名（如 example.com 也作用于 www.example.com） */
+  host: string
+  action: CookieConsentSiteAction
+  /** 自定义：要点击的按钮（CSS 选择器）；填了自定义选择器就不再用内置规则 */
+  clickSelector?: string
+  /** 自定义：要隐藏的元素（CSS 选择器，可用逗号分隔多个） */
+  hideSelector?: string
+}
+
+/** Cookie 弹窗自动处理（默认开启） */
+export const cookieConsentEnabled = storage.defineItem<boolean>('local:cookieConsentEnabled', {
+  fallback: true,
+})
+
+/** Cookie 弹窗默认处理方式（默认拒绝，只保留必要 Cookie） */
+export const cookieConsentAction = storage.defineItem<CookieConsentAction>(
+  'local:cookieConsentAction',
+  { fallback: 'optOut' },
+)
+
+/** 按网站的 Cookie 弹窗规则（优先于默认处理方式） */
+export const cookieConsentSiteRules = storage.defineItem<CookieConsentSiteRule[]>(
+  'local:cookieConsentSiteRules',
+  { fallback: [] },
+)
+
 /** 开发调试：为网页 XHR/fetch 响应补充 CORS 头（默认关闭） */
 export const enableCorsBypass = storage.defineItem<boolean>('local:enableCorsBypass', {
   fallback: false,

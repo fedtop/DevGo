@@ -134,6 +134,18 @@
     "unlockTitle": "Unlock copy on this site",
     "unlockDesc": "{host}: unlock copy, selection, and right-click",
     "unlockDescWithCount": "{host}: unlock copy, selection, and right-click ({count} sites enabled)",
+    "cookie": {
+      "title": "Cookie banners",
+      "globallyOff": "Off on all sites. Turn on to resume",
+      "siteOff": "Off on {host}",
+      "custom": "{host}: handled by your custom rule",
+      "idle": "{host}: auto-{action}",
+      "done": "Auto-{action}ed on this page ({cmp})",
+      "hidden": "Cookie banner hidden on this page ({cmp})",
+      "failed": "Couldn't handle the cookie banner on this page ({cmp})",
+      "optOut": "reject",
+      "optIn": "accept"
+    },
     "unlockDescWithCount_one": "{host}: unlock copy, selection, and right-click ({count} site enabled)",
     "manageAll": "Manage all sites and more features",
     "createTool": "Create",

@@ -9,6 +9,11 @@ import {
   registerOpenAssistantListener,
   testAssistant,
 } from '@/background/ai'
+import {
+  getCookieConsentStatus,
+  handleCookieConsentMessage,
+  registerCookieConsentListeners,
+} from '@/background/cookie-consent'
 import { captureElement, capturePage, startCapturePicker } from '@/background/capture'
 import {
   createContextMenus,
@@ -131,6 +136,8 @@ export default defineBackground(() => {
     'get-media-resources': (message) => getMediaResources(message.tabId, message.includeDom),
     'clear-media-resources': (message) => clearMediaResources(message.tabId),
     'x-video-lookup': (message) => lookupXVideos(message.tweetIds),
+    'cookie-consent': (message, sender) => handleCookieConsentMessage(message.message, sender),
+    'cookie-consent-status': (message) => getCookieConsentStatus(message.tabId),
     'download-media-resource': (message) =>
       downloadMediaResource(message.url, message.fileName, message.mime, message.saveAs),
     'capture-page': (message) => capturePage(message.format, message.tabId),
@@ -152,6 +159,7 @@ export default defineBackground(() => {
   })
 
   registerMediaSniffer()
+  registerCookieConsentListeners()
   registerCommands()
   registerContextMenuLocaleWatcher()
   registerProxyWatchers()

@@ -6,6 +6,7 @@ import { t } from '@/utils/i18n'
 import { dockDisabledHosts, dockEnabled, enableGithubEnhance, unlockHosts } from '@/utils/settings'
 import { useStorageItem } from '@/utils/useStorageItem'
 
+import CookieConsentCard from './CookieConsentCard'
 import { Card, INPUT_CLASS, Row, SectionHeader } from './layout'
 import { X } from 'lucide-react'
 
@@ -63,6 +64,8 @@ export default function EnhanceSettings() {
           )}
         </div>
       </Card>
+
+      <CookieConsentCard />
 
       <Card title='GitHub'>
         <Row label={t('options.enhance.github.label')} hint={t('options.enhance.github.hint')}>

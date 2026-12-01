@@ -14,9 +14,16 @@ import type { SiteToolStep } from '@/features/site-tools/types'
 import type { LlmConfig } from '@/features/translate/llm-config'
 import type { SelectionActionId, SelectionContext } from '@/features/ai/actions'
 import type { XVideo } from '@/features/media/x-video'
+import type { BackgroundMessage, ContentScriptMessage } from '@duckduckgo/autoconsent'
 import type { DictResult } from '@/types/dict'
 import type { WordResult } from '@/types/word'
-import type { NetworkMode, PopupShortcutTab, SyncStatus, TranslateProvider } from '@/utils/settings'
+import type {
+  CookieConsentAction,
+  NetworkMode,
+  PopupShortcutTab,
+  SyncStatus,
+  TranslateProvider,
+} from '@/utils/settings'
 
 export interface CorsProxyRequest {
   url: string
@@ -355,6 +362,10 @@ export type RuntimeMessage =
   | { type: 'site-recorder-status' }
   /** 结束录制：cancel 时丢弃，否则生成草稿交给侧边栏保存 */
   | { type: 'site-recorder-finish'; cancel: boolean; tabId?: number }
+  /** Cookie 弹窗内容脚本（AutoConsent）→ 后台：转发库的消息，响应为要回给它的消息 */
+  | { type: 'cookie-consent'; message: ContentScriptMessage }
+  /** popup 查询标签页的 Cookie 弹窗处理结果 */
+  | { type: 'cookie-consent-status'; tabId: number }
   | {
       type: 'download-media-resource'
       url: string
@@ -362,6 +373,17 @@ export type RuntimeMessage =
       mime?: string
       saveAs?: boolean
     }
+
+/** 标签页里 Cookie 弹窗的处理结果（后台按标签页记在 session 存储里） */
+export interface CookieConsentStatus {
+  /** 识别到的 Cookie 弹窗组件，如 Onetrust；按按钮文字识别的为 HEURISTIC-* */
+  cmp: string
+  /** done = 已点按钮完成；hidden = 只能隐藏；failed = 点了但没成功 */
+  state: 'done' | 'hidden' | 'failed'
+  action: CookieConsentAction
+  /** 处理时所在的网页（popup 据此判断是不是当前网页的结果） */
+  url: string
+}
 
 /** Background 对 RuntimeMessage 的响应 */
 export interface RuntimeResponseMap {
@@ -394,6 +416,8 @@ export interface RuntimeResponseMap {
   'site-recorder-status': RecorderStatus | null
   'site-recorder-finish': { ok: boolean }
   'download-media-resource': MediaDownloadResult
+  'cookie-consent': BackgroundMessage | null
+  'cookie-consent-status': CookieConsentStatus | null
 }
 
 /** 发给内容脚本的指令消息（tab 通道） */

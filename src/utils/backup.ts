@@ -18,6 +18,9 @@ import {
   webrtcHideMediaDevices,
   webrtcPolicy,
   lookupProvider,
+  cookieConsentAction,
+  cookieConsentEnabled,
+  cookieConsentSiteRules,
   networkActiveCustomProxyModeId,
   networkCustomProxyModeProfiles,
   networkGlobalProxyProfile,
@@ -113,6 +116,9 @@ const BACKUP_ITEMS: Record<string, BackupItem> = {
   newtabShaderEffect,
   newtabShaderMode,
   defaultPopupTab,
+  cookieConsentEnabled,
+  cookieConsentAction,
+  cookieConsentSiteRules,
 }
 
 /** 值与该项默认值的「形状」一致才允许导入（数组对数组、对象对对象、原始类型同 typeof） */
