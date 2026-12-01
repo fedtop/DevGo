@@ -232,15 +232,26 @@ export function resolveChatCompletionsUrl(baseUrl: string): string {
   return /\/chat\/completions$/i.test(trimmed) ? trimmed : `${trimmed}/chat/completions`
 }
 
+/** 日期快照后缀，如 `gpt-6-luna-2026-10-14` */
+const SNAPSHOT = '(-\\d{4}-\\d{2}-\\d{2})?'
+
 /**
- * OpenAI 的 gpt-6-luna、gpt-6-sol 在 Chat Completions 里只有 `reasoning_effort` 为 `"none"`
- * 时才支持工具调用（见 OpenAI 的 GPT-6 指南）。只对这些模型附加该参数，其他兼容服务可能拒绝不认识的参数。
+ * OpenAI 文档写明支持 `reasoning_effort: "none"` 的模型（GPT-6 指南：GPT-6.1 Terra、GPT-6 Sol、GPT-6 Luna）。
+ * 其他模型（如 GPT-6 Astra、GPT-6.1 Sol）传 `none` 会返回 400，其他兼容服务也可能拒绝不认识的参数，所以只按模型名精确匹配。
  */
-const TOOL_CALLS_NEED_NO_REASONING = /^gpt-6-(luna|sol)(-\d{4}-\d{2}-\d{2})?$/i
+const SUPPORTS_NO_REASONING = new RegExp(`^gpt-(6-(luna|sol)|6\\.1-terra)${SNAPSHOT}$`, 'i')
+
+/** gpt-6-luna、gpt-6-sol 在 Chat Completions 里只有 `reasoning_effort` 为 `"none"` 时才支持工具调用 */
+const TOOL_CALLS_NEED_NO_REASONING = new RegExp(`^gpt-6-(luna|sol)${SNAPSHOT}$`, 'i')
 
 /** 带工具调用时，按模型需要额外附加的请求参数 */
 export function toolCallParams(model: string): { reasoning_effort?: 'none' } {
   return TOOL_CALLS_NEED_NO_REASONING.test(model.trim()) ? { reasoning_effort: 'none' } : {}
+}
+
+/** 翻译 / 查词请求追求速度：模型支持时关闭思考（这些模型默认 medium，会明显变慢） */
+export function translationParams(model: string): { reasoning_effort?: 'none' } {
+  return SUPPORTS_NO_REASONING.test(model.trim()) ? { reasoning_effort: 'none' } : {}
 }
 
 /** 是否本地服务（如 Ollama）：本地服务通常不需要 API Key */

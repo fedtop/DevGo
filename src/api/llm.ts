@@ -13,6 +13,7 @@ import {
   resolveChatCompletionsUrl,
   resolveModelsUrl,
   toolCallParams,
+  translationParams,
   type LlmConfig,
 } from '@/features/translate/llm-config'
 
@@ -106,7 +107,10 @@ async function* readSseData(body: ReadableStream<Uint8Array>): AsyncGenerator<st
   }
 }
 
-/** 流式调用 Chat Completions，逐段产出模型输出的文本增量 */
+/**
+ * 流式调用 Chat Completions，逐段产出模型输出的文本增量。
+ * 只给翻译模型用（整页 / 划词翻译、查词），模型支持时默认不思考，见 `translationParams`。
+ */
 export async function* streamChatCompletion(
   request: ChatCompletionRequest,
 ): AsyncGenerator<string> {
@@ -124,7 +128,12 @@ export async function* streamChatCompletion(
   const res = await fetch(resolveChatCompletionsUrl(config.baseUrl), {
     method: 'POST',
     headers,
-    body: JSON.stringify({ model: config.model.trim(), messages, stream: true }),
+    body: JSON.stringify({
+      model: config.model.trim(),
+      messages,
+      stream: true,
+      ...translationParams(config.model),
+    }),
     signal,
   })
 
